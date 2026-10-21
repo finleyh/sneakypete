@@ -7,6 +7,8 @@ volumes:
   cowrie_logs:
   cowrie_var:
   tls_cert:
+  php_vuln_tls_cert:
+  php_vuln_data:
 
 services:
   postgres:
@@ -189,6 +191,54 @@ services:
     security_opt: ["no-new-privileges:true"]
     mem_limit: 64m
     cpus: 0.25
+
+  # Emulated "vulnerable PHP/Apache" decoy -- NOT a real PHP interpreter, see
+  # services/php-vuln-honeypot/README.md. Deliberately on alternate ports
+  # (8080/8443): it shares this droplet's one public IP with
+  # magnusbilling-honeypot/-tls, which already own 80/443 and whose routes
+  # ("/", "/index.php") collide with this persona's. Kept as a second,
+  # separate decoy rather than folding into MagnusBilling because it farms a
+  # different attacker population (targeted PHP-RCE exploitation, not VoIP
+  # panel credential stuffing) and shouldn't put the proven MagnusBilling
+  # dataset at risk.
+  php-vuln-honeypot:
+    build:
+      context: .
+      dockerfile: services/php-vuln-honeypot/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: ${PG_USER}
+      PG_PASSWORD: ${PG_PASSWORD}
+      PG_DATABASE: ${PG_DATABASE}
+      PHP_HTTP_PORT: "8080"
+      PHP_TLS_PORT: "8443"
+      PHP_APACHE_BANNER: ${PHP_APACHE_BANNER:-Apache/2.4.62 (Debian)}
+      PHP_VERSION_PERSONA: ${PHP_VERSION_PERSONA:-8.3.29}
+      PHP_TLS_CERT_CN: ${PHP_TLS_CERT_CN:-www}
+      PHP_DISPLAY_ERRORS: ${PHP_DISPLAY_ERRORS:-true}
+      PHP_STORE_DIR: /data/captures
+      PHP_JSONL_PATH: /data/events.jsonl
+      PHP_CERT_DIR: /certs
+    ports:
+      - "${BIND_IP:-0.0.0.0}:8080:8080"
+      - "${BIND_IP:-0.0.0.0}:8443:8443"
+    volumes:
+      - php_vuln_data:/data
+      - php_vuln_tls_cert:/certs
+    networks:
+      - honeypot_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.5
 
   cowrie:
     image: cowrie/cowrie:latest

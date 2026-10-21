@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import datetime
 import logging
 import os
 import socket
@@ -13,6 +12,7 @@ sys.path.insert(0, "/app/common")
 from db import log_event  # noqa: E402
 from ja4 import ClientHelloError, ja4, parse_client_hello, tls_version_name  # noqa: E402
 from ratelimit import PerIpLimiter  # noqa: E402
+from selfsigned import ensure_cert  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("honeypot.tls")
@@ -58,47 +58,6 @@ class NotTLS(Exception):
     def __init__(self, data: bytes) -> None:
         super().__init__("not TLS")
         self.data = data
-
-
-def ensure_cert() -> tuple[str, str]:
-    # Mimics Ubuntu's default ssl-cert-snakeoil: self-signed RSA-2048, CN =
-    # hostname, 10-year validity. Persisted in a volume so the cert (and its
-    # fingerprint, which scanners record) stays stable across restarts like
-    # a real box's would.
-    cert_path = os.path.join(CERT_DIR, "cert.pem")
-    key_path = os.path.join(CERT_DIR, "key.pem")
-    if os.path.exists(cert_path) and os.path.exists(key_path):
-        return cert_path, key_path
-
-    from cryptography import x509
-    from cryptography.hazmat.primitives import hashes, serialization
-    from cryptography.hazmat.primitives.asymmetric import rsa
-    from cryptography.x509.oid import NameOID
-
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, CERT_CN)])
-    now = datetime.datetime.now(datetime.timezone.utc)
-    cert = (
-        x509.CertificateBuilder()
-        .subject_name(name)
-        .issuer_name(name)
-        .public_key(key.public_key())
-        .serial_number(x509.random_serial_number())
-        .not_valid_before(now - datetime.timedelta(days=1))
-        .not_valid_after(now + datetime.timedelta(days=3650))
-        .add_extension(x509.SubjectAlternativeName([x509.DNSName(CERT_CN)]), critical=False)
-        .sign(key, hashes.SHA256())
-    )
-    os.makedirs(CERT_DIR, exist_ok=True)
-    with open(key_path, "wb") as f:
-        f.write(key.private_bytes(
-            serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption(),
-        ))
-    os.chmod(key_path, 0o600)
-    with open(cert_path, "wb") as f:
-        f.write(cert.public_bytes(serialization.Encoding.PEM))
-    logger.info("generated self-signed cert CN=%s in %s", CERT_CN, CERT_DIR)
-    return cert_path, key_path
 
 
 async def peek_client_hello(loop: asyncio.AbstractEventLoop, sock: socket.socket) -> bytes:
@@ -282,7 +241,7 @@ async def handle(loop: asyncio.AbstractEventLoop, ctx: ssl.SSLContext, sock: soc
 
 
 async def main() -> None:
-    cert_path, key_path = ensure_cert()
+    cert_path, key_path = ensure_cert(CERT_DIR, CERT_CN)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(cert_path, key_path)
     ctx.set_alpn_protocols(["http/1.1"])

@@ -11,6 +11,7 @@ honeypot, all logging into one Postgres `events` table.
 | `ami-honeypot` | 5038/tcp, bound to `BIND_IP` (default all interfaces) |
 | `magnusbilling-honeypot` | 80/tcp, bound to `BIND_IP` (default all interfaces) |
 | `magnusbilling-tls` | 443/tcp, bound to `BIND_IP` — HTTPS front for the web decoy (self-signed cert, JA4 fingerprinting), proxies to `magnusbilling-honeypot` |
+| `php-vuln-honeypot` | 8080/tcp + 8443/tcp, bound to `BIND_IP` — emulated vulnerable Apache+mod_php decoy, see [services/php-vuln-honeypot/README.md](services/php-vuln-honeypot/README.md) |
 | `stun-server` | 3478/udp, bound to `BIND_IP` (default all interfaces) — self-hosted STUN for `magnusbilling-honeypot`'s WebRTC VPN-leak check |
 | `cowrie` (SSH) | 22/tcp, bound to `BIND_IP` (default all interfaces) |
 | `ssh-log-shipper` | — (no listener, ships Cowrie's log into Postgres) |
@@ -103,6 +104,15 @@ docker compose up -d --build
   a docker-network peer (and the front strips any copy a client sends), so
   it can't be spoofed from outside. Speaking plain HTTP to 443 gets Apache's
   genuine "You're speaking plain HTTP to an SSL-enabled server port" 400.
+- `php-vuln-honeypot` is a second, separate web decoy (not merged into
+  MagnusBilling) emulating a vulnerable Apache+mod_php install, farming a
+  different attacker population — targeted PHP-RCE exploitation rather than
+  VoIP panel credential stuffing. On alternate ports (8080/8443) since
+  MagnusBilling already owns 80/443 on this droplet's one public IP and its
+  routes collide. No real PHP interpreter anywhere — see
+  [services/php-vuln-honeypot/README.md](services/php-vuln-honeypot/README.md)
+  for the full design (request tagging, session/campaign correlation,
+  content-addressed capture storage, what's deferred and why).
 - `bootstrap.js` also gathers WebRTC ICE candidates against our own
   `stun-server` (not a third-party STUN host — nothing external sees this
   happen) to check for a real public IP that leaks outside a visitor's VPN/
