@@ -1,6 +1,13 @@
 import json
 
-DS = {"uid": "${DS_TRINO}"}
+# Hardcoded rather than a ${DS_TRINO} template variable: Grafana resolved
+# the variable for each panel's top-level "datasource" field on import, but
+# left the literal "${DS_TRINO}" string unresolved inside each target's own
+# "datasource" field -- the query itself never knew which datasource to run
+# against. Using the real identity directly on both sidesteps that
+# mismatch entirely. This ties the dashboard to this one Grafana instance;
+# if you move it to another, update this one constant.
+DS = {"type": "trino-datasource", "uid": "cffsnzf5d5vk0f"}
 TABLE_PATH = "honeypot1_db.public.events_trino"
 JS_TABLE_PATH = "honeypot1_db.public.js_events_trino"
 
@@ -311,7 +318,6 @@ panel(
 )
 
 dashboard = {
-    "__inputs": [],
     "annotations": {"list": [{"builtIn": 1, "datasource": {"type": "grafana", "uid": "-- Grafana --"}, "enable": True, "hide": True, "name": "Annotations & Alerts", "type": "dashboard"}]},
     "editable": True,
     "fiscalYearStartMonth": 0,
@@ -321,19 +327,7 @@ dashboard = {
     "preload": False,
     "schemaVersion": 39,
     "tags": ["honeypot", "trino", "voip-honeypot"],
-    "templating": {
-        "list": [
-            {
-                "current": {},
-                "name": "DS_TRINO",
-                "label": "Trino datasource",
-                "type": "datasource",
-                "query": "",
-                "hide": 0,
-                "refresh": 1,
-            }
-        ]
-    },
+    "templating": {"list": []},
     "time": {"from": "now-7d", "to": "now"},
     "timepicker": {},
     "timezone": "",
