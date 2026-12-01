@@ -60,7 +60,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "time_series",
-          "rawSql": "SELECT $__timeGroup(ts, '1d') AS time,\n           count(*) AS total_events,\n           count(DISTINCT src_ip) AS unique_source_ips\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts)\n    GROUP BY 1\n    ORDER BY 1"
+          "rawSql": "SELECT $__timeGroup(ts, '1d') AS time,\n           count(*) AS total_events,\n           count(DISTINCT src_ip) AS unique_source_ips\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts)\n    GROUP BY 1\n    ORDER BY 1",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ],
       "options": {
@@ -100,7 +102,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "time_series",
-          "rawSql": "SELECT $__timeGroup(ts, '1d') AS time, source, count(*) AS events\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts)\n    GROUP BY 1, 2\n    ORDER BY 1"
+          "rawSql": "SELECT $__timeGroup(ts, '1d') AS time, source, count(*) AS events\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts)\n    GROUP BY 1, 2\n    ORDER BY 1",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ],
       "options": {
@@ -140,7 +144,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT event_type, count(*) AS events\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts)\n    GROUP BY 1\n    ORDER BY 2 DESC"
+          "rawSql": "SELECT event_type, count(*) AS events\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts)\n    GROUP BY 1\n    ORDER BY 2 DESC",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ],
       "options": {
@@ -194,7 +200,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT src_ip, count(*) AS events, count(DISTINCT source) AS services_hit,\n           min(ts) AS first_seen, max(ts) AS last_seen\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts)\n    GROUP BY src_ip\n    ORDER BY events DESC\n    LIMIT 25"
+          "rawSql": "SELECT src_ip, count(*) AS events, count(DISTINCT source) AS services_hit,\n           min(ts) AS first_seen, max(ts) AS last_seen\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts)\n    GROUP BY src_ip\n    ORDER BY events DESC\n    LIMIT 25",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ]
     },
@@ -225,7 +233,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT source, username, password, count(*) AS attempts\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND event_type IN ('auth_attempt', 'auth_attempt_plaintext') AND username IS NOT NULL\n    GROUP BY 1, 2, 3\n    ORDER BY attempts DESC\n    LIMIT 25"
+          "rawSql": "SELECT source, username, password, count(*) AS attempts\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND event_type IN ('auth_attempt', 'auth_attempt_plaintext') AND username IS NOT NULL\n    GROUP BY 1, 2, 3\n    ORDER BY attempts DESC\n    LIMIT 25",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ]
     },
@@ -256,7 +266,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT ts, source, src_ip, username, password\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND success = true\n    ORDER BY ts DESC\n    LIMIT 50"
+          "rawSql": "SELECT ts, source, src_ip, username, password\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND success = true\n    ORDER BY ts DESC\n    LIMIT 50",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ]
     },
@@ -300,7 +312,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT json_extract_scalar(extra, '$.uri') AS dialed_uri,\n           count(*) AS attempts,\n           count(DISTINCT src_ip) AS distinct_sources\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'sip' AND event_type = 'auth_attempt'\n      AND json_extract_scalar(extra, '$.uri') LIKE 'sip:%@%'\n    GROUP BY 1\n    ORDER BY 2 DESC\n    LIMIT 25"
+          "rawSql": "SELECT json_extract_scalar(extra, '$.uri') AS dialed_uri,\n           count(*) AS attempts,\n           count(DISTINCT src_ip) AS distinct_sources\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'sip' AND event_type = 'auth_attempt'\n      AND json_extract_scalar(extra, '$.uri') LIKE 'sip:%@%'\n    GROUP BY 1\n    ORDER BY 2 DESC\n    LIMIT 25",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ]
     },
@@ -331,7 +345,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT json_extract_scalar(extra, '$.user_agent') AS user_agent,\n           count(*) AS requests,\n           count(DISTINCT src_ip) AS distinct_sources\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'sip' AND json_extract_scalar(extra, '$.user_agent') IS NOT NULL\n    GROUP BY 1\n    ORDER BY 2 DESC\n    LIMIT 20"
+          "rawSql": "SELECT json_extract_scalar(extra, '$.user_agent') AS user_agent,\n           count(*) AS requests,\n           count(DISTINCT src_ip) AS distinct_sources\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'sip' AND json_extract_scalar(extra, '$.user_agent') IS NOT NULL\n    GROUP BY 1\n    ORDER BY 2 DESC\n    LIMIT 20",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ]
     },
@@ -375,7 +391,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT json_extract_scalar(extra, '$.action') AS action, count(*) AS attempts\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'ami' AND event_type = 'session_action'\n    GROUP BY 1\n    ORDER BY 2 DESC"
+          "rawSql": "SELECT json_extract_scalar(extra, '$.action') AS action, count(*) AS attempts\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'ami' AND event_type = 'session_action'\n    GROUP BY 1\n    ORDER BY 2 DESC",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ],
       "options": {
@@ -415,7 +433,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT json_extract_scalar(extra, '$.fields.channel') AS channel,\n           json_extract_scalar(extra, '$.fields.application') AS application,\n           json_extract_scalar(extra, '$.fields.data') AS data,\n           count(*) AS attempts\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'ami' AND json_extract_scalar(extra, '$.action') = 'Originate'\n    GROUP BY 1, 2, 3\n    ORDER BY attempts DESC\n    LIMIT 20"
+          "rawSql": "SELECT json_extract_scalar(extra, '$.fields.channel') AS channel,\n           json_extract_scalar(extra, '$.fields.application') AS application,\n           json_extract_scalar(extra, '$.fields.data') AS data,\n           count(*) AS attempts\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'ami' AND json_extract_scalar(extra, '$.action') = 'Originate'\n    GROUP BY 1, 2, 3\n    ORDER BY attempts DESC\n    LIMIT 20",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ]
     },
@@ -459,7 +479,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT json_extract_scalar(extra, '$.shasum') AS sha256, count(*) AS downloads,\n           min(ts) AS first_seen, max(ts) AS last_seen\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'ssh' AND event_type = 'file_download'\n    GROUP BY 1\n    ORDER BY 2 DESC\n    LIMIT 15"
+          "rawSql": "SELECT json_extract_scalar(extra, '$.shasum') AS sha256, count(*) AS downloads,\n           min(ts) AS first_seen, max(ts) AS last_seen\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'ssh' AND event_type = 'file_download'\n    GROUP BY 1\n    ORDER BY 2 DESC\n    LIMIT 15",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ]
     },
@@ -490,7 +512,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT raw AS command, count(*) AS occurrences\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'ssh' AND event_type = 'command' AND raw IS NOT NULL\n    GROUP BY 1\n    ORDER BY 2 DESC\n    LIMIT 20"
+          "rawSql": "SELECT raw AS command, count(*) AS occurrences\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'ssh' AND event_type = 'command' AND raw IS NOT NULL\n    GROUP BY 1\n    ORDER BY 2 DESC\n    LIMIT 20",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ]
     },
@@ -534,7 +558,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT json_extract_scalar(extra, '$.ja4h') AS ja4h,\n           json_extract_scalar(extra, '$.user_agent') AS claimed_user_agent,\n           count(*) AS requests,\n           count(DISTINCT src_ip) AS distinct_ips\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'magnusbilling' AND json_extract_scalar(extra, '$.ja4h') IS NOT NULL\n    GROUP BY 1, 2\n    ORDER BY distinct_ips DESC\n    LIMIT 20"
+          "rawSql": "SELECT json_extract_scalar(extra, '$.ja4h') AS ja4h,\n           json_extract_scalar(extra, '$.user_agent') AS claimed_user_agent,\n           count(*) AS requests,\n           count(DISTINCT src_ip) AS distinct_ips\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'magnusbilling' AND json_extract_scalar(extra, '$.ja4h') IS NOT NULL\n    GROUP BY 1, 2\n    ORDER BY distinct_ips DESC\n    LIMIT 20",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ]
     },
@@ -565,7 +591,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT tag, count(*) AS occurrences\n    FROM honeypot1_db.public.events_trino\n    CROSS JOIN UNNEST(CAST(json_extract(extra, '$.tags') AS ARRAY(VARCHAR))) AS t(tag)\n    WHERE $__timeFilter(ts) AND source = 'php_vuln'\n    GROUP BY 1\n    ORDER BY 2 DESC"
+          "rawSql": "SELECT tag, count(*) AS occurrences\n    FROM honeypot1_db.public.events_trino\n    CROSS JOIN UNNEST(CAST(json_extract(extra, '$.tags') AS ARRAY(VARCHAR))) AS t(tag)\n    WHERE $__timeFilter(ts) AND source = 'php_vuln'\n    GROUP BY 1\n    ORDER BY 2 DESC",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ],
       "options": {
@@ -605,7 +633,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT json_extract_scalar(extra, '$.session.campaign_phase') AS phase,\n           count(DISTINCT json_extract_scalar(extra, '$.session.id')) AS sessions\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'php_vuln'\n    GROUP BY 1"
+          "rawSql": "SELECT json_extract_scalar(extra, '$.session.campaign_phase') AS phase,\n           count(DISTINCT json_extract_scalar(extra, '$.session.id')) AS sessions\n    FROM honeypot1_db.public.events_trino\n    WHERE $__timeFilter(ts) AND source = 'php_vuln'\n    GROUP BY 1",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ],
       "options": {
@@ -645,7 +675,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT session_id, min(ts) AS first_seen, max(ts) AS last_seen, count(*) AS requests,\n           array_agg(DISTINCT src_ip) AS src_ips,\n           array_agg(DISTINCT tag) AS all_tags\n    FROM honeypot1_db.public.events_trino\n    CROSS JOIN UNNEST(CAST(json_extract(extra, '$.tags') AS ARRAY(VARCHAR))) AS t(tag)\n    WHERE $__timeFilter(ts) AND source = 'php_vuln'\n      AND session_id IN (\n        SELECT DISTINCT session_id FROM honeypot1_db.public.events_trino\n        WHERE source = 'php_vuln' AND json_extract_scalar(extra, '$.session.escalated') = 'true'\n      )\n    GROUP BY session_id\n    ORDER BY last_seen DESC\n    LIMIT 25"
+          "rawSql": "SELECT session_id, min(ts) AS first_seen, max(ts) AS last_seen, count(*) AS requests,\n           array_agg(DISTINCT src_ip) AS src_ips,\n           array_agg(DISTINCT tag) AS all_tags\n    FROM honeypot1_db.public.events_trino\n    CROSS JOIN UNNEST(CAST(json_extract(extra, '$.tags') AS ARRAY(VARCHAR))) AS t(tag)\n    WHERE $__timeFilter(ts) AND source = 'php_vuln'\n      AND session_id IN (\n        SELECT DISTINCT session_id FROM honeypot1_db.public.events_trino\n        WHERE source = 'php_vuln' AND json_extract_scalar(extra, '$.session.escalated') = 'true'\n      )\n    GROUP BY session_id\n    ORDER BY last_seen DESC\n    LIMIT 25",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ]
     },
@@ -676,7 +708,9 @@
             "uid": "${DS_TRINO}"
           },
           "format": "table",
-          "rawSql": "SELECT ts, src_ip, user_agent,\n           json_format(json_extract(data, '$.leaked_public_ips')) AS leaked_public_ips\n    FROM honeypot1_db.public.js_events_trino\n    WHERE $__timeFilter(ts) AND kind = 'webrtc_leak' AND json_extract_scalar(data, '$.vpn_suspected') = 'true'\n    ORDER BY ts DESC\n    LIMIT 25"
+          "rawSql": "SELECT ts, src_ip, user_agent,\n           json_format(json_extract(data, '$.leaked_public_ips')) AS leaked_public_ips\n    FROM honeypot1_db.public.js_events_trino\n    WHERE $__timeFilter(ts) AND kind = 'webrtc_leak' AND json_extract_scalar(data, '$.vpn_suspected') = 'true'\n    ORDER BY ts DESC\n    LIMIT 25",
+          "editorMode": "code",
+          "rawQuery": true
         }
       ]
     }

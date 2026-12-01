@@ -31,7 +31,15 @@ def panel(title, viz, sql, x, w, h, fmt="table", extra_field_config=None, descri
         "datasource": DS,
         "gridPos": {"h": h, "w": w, "x": x, "y": y[0]},
         "fieldConfig": fc,
-        "targets": [{"refId": "A", "datasource": DS, "format": fmt, "rawSql": sql.strip()}],
+        "targets": [{
+            "refId": "A", "datasource": DS, "format": fmt, "rawSql": sql.strip(),
+            # Without these, Grafana's shared SQL editor (Postgres/MySQL/
+            # Trino-family plugins all use it) defaults to visual
+            # query-builder mode and constructs its OWN query from empty
+            # builder state, ignoring rawSql entirely -- the exact "no data,
+            # query doesn't match the json" symptom.
+            "editorMode": "code", "rawQuery": True,
+        }],
     }
     if viz == "timeseries":
         p["options"] = {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}
