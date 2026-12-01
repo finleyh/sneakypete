@@ -26,7 +26,12 @@ def row(title):
     panels.append(p)
 
 
-def panel(title, viz, sql, x, w, h, fmt="table", extra_field_config=None, description=""):
+def panel(title, viz, sql, x, w, h, fmt=1, extra_field_config=None, description=""):
+    # fmt is the Trino plugin's sqlds.FormatQueryOption enum, an int on the
+    # wire (0 = time series, 1 = table) -- NOT the "table"/"time_series"
+    # strings some other Grafana SQL plugins use. Sending a string here
+    # fails with "cannot unmarshal string into Go struct field
+    # Query.format of type sqlds.FormatQueryOption".
     fc = {"defaults": {"custom": {}}, "overrides": []}
     if extra_field_config:
         fc["defaults"].update(extra_field_config)
@@ -73,7 +78,7 @@ panel(
     GROUP BY 1
     ORDER BY 1
     """.format(t=TABLE_PATH),
-    x=0, w=12, h=8, fmt="time_series",
+    x=0, w=12, h=8, fmt=0,
     description="Fixes the original example: count(event_type) always equals count(*) since event_type is NOT NULL. Unique source IPs is the more interesting second series.",
 )
 panel(
@@ -85,7 +90,7 @@ panel(
     GROUP BY 1, 2
     ORDER BY 1
     """.format(t=TABLE_PATH),
-    x=12, w=12, h=8, fmt="time_series",
+    x=12, w=12, h=8, fmt=0,
     description="Stack/multi-series by source (sip/ssh/ami/magnusbilling/php_vuln) to see which decoy is getting hit.",
 )
 panel(
