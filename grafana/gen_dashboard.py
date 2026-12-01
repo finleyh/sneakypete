@@ -292,8 +292,8 @@ panel(
     "PHP-Vuln: High-Priority Escalations", "table",
     """
     SELECT session_id, min(ts) AS first_seen, max(ts) AS last_seen, count(*) AS requests,
-           array_agg(DISTINCT src_ip) AS src_ips,
-           array_agg(DISTINCT tag) AS all_tags
+           array_join(array_agg(DISTINCT src_ip), ', ') AS src_ips,
+           array_join(array_agg(DISTINCT tag), ', ') AS all_tags
     FROM {t}
     CROSS JOIN UNNEST(CAST(json_extract(extra, '$.tags') AS ARRAY(VARCHAR))) AS t(tag)
     WHERE $__timeFilter(ts) AND source = 'php_vuln'

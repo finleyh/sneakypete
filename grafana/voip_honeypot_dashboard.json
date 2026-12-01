@@ -706,7 +706,7 @@
             "uid": "cffsnzf5d5vk0f"
           },
           "format": 1,
-          "rawSql": "SELECT session_id, min(ts) AS first_seen, max(ts) AS last_seen, count(*) AS requests,\n           array_agg(DISTINCT src_ip) AS src_ips,\n           array_agg(DISTINCT tag) AS all_tags\n    FROM honeypot1_db.public.events_trino\n    CROSS JOIN UNNEST(CAST(json_extract(extra, '$.tags') AS ARRAY(VARCHAR))) AS t(tag)\n    WHERE $__timeFilter(ts) AND source = 'php_vuln'\n      AND session_id IN (\n        SELECT DISTINCT session_id FROM honeypot1_db.public.events_trino\n        WHERE source = 'php_vuln' AND json_extract_scalar(extra, '$.session.escalated') = 'true'\n      )\n    GROUP BY session_id\n    ORDER BY last_seen DESC\n    LIMIT 25",
+          "rawSql": "SELECT session_id, min(ts) AS first_seen, max(ts) AS last_seen, count(*) AS requests,\n           array_join(array_agg(DISTINCT src_ip), ', ') AS src_ips,\n           array_join(array_agg(DISTINCT tag), ', ') AS all_tags\n    FROM honeypot1_db.public.events_trino\n    CROSS JOIN UNNEST(CAST(json_extract(extra, '$.tags') AS ARRAY(VARCHAR))) AS t(tag)\n    WHERE $__timeFilter(ts) AND source = 'php_vuln'\n      AND session_id IN (\n        SELECT DISTINCT session_id FROM honeypot1_db.public.events_trino\n        WHERE source = 'php_vuln' AND json_extract_scalar(extra, '$.session.escalated') = 'true'\n      )\n    GROUP BY session_id\n    ORDER BY last_seen DESC\n    LIMIT 25",
           "editorMode": "code",
           "rawQuery": true
         }
